@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IL Mobil">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="mobil.webmanifest">
+<link rel="apple-touch-icon" href="mobil-180.png">
+<title>Interventional Lab – Mobil</title>
+<style>
+  :root { --fill: rgba(118,118,128,.24); --card: #1c1c1e; --dim: #8e8e93; --blue: #0a84ff; --green: #30d158; --orange: #ff9f0a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 15px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; overscroll-behavior: none; overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: var(--fill); border-radius: 10px; padding: 0 12px; min-height: 36px; }
+  .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; flex: none; }
+  #wrap { position: fixed; inset: 0; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+  #top, #tabs { display: none; } .ready #tabs { display: flex; } .ready.play #top { display: flex; }
+  #top { align-items: center; gap: 10px; padding: 2px 8px 6px 16px; } #top > div { flex: 1; min-width: 0; } #caseName { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #caseSub { font-size: 11px; color: var(--dim); }
+  #bAgain, #bFull { background: none; padding: 0 10px; color: var(--blue); } #bFull { margin-right: -8px; } #sFilter.leer { visibility: hidden; height: 0; margin: 0 0 6px !important; padding: 0; }
+  #main { flex: 1; min-height: 0; position: relative; }
+  #frames { position: absolute; inset: 0; display: flex; flex-direction: column; } iframe { border: 0; display: block; width: 100%; background: #000; }
+  #fImg { flex: 1; min-height: 0; } #fCtl { display: none; }
+  .ready.ctl #fImg { flex: 0 0 min(100vw, calc(100% - 300px)); } .ready.ctl #fCtl { display: block; flex: 1; min-height: 0; }
+  .ready.ctl.hoch #fImg { flex-basis: min(100vw, calc(100% - 370px)); }
+  #tabs { background: #1c1c1e; padding: 5px 4px calc(3px + env(safe-area-inset-bottom)); } #tabs button { flex: 1; background: none; min-height: 42px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500; color: var(--dim); }
+  #tabs .ic { width: 22px; height: 22px; } #tabs button.on { color: var(--blue); } #tabs button:disabled { opacity: .35; }
+  @media (orientation: landscape) and (max-height: 500px) { .ready.ctl #frames { flex-direction: row; } .ready.ctl #fImg { flex: 1; width: auto; } .ready.ctl #fCtl { flex: 0 0 46%; width: auto; } #tabs button { flex-direction: row; min-height: 30px; gap: 6px; } #tabs .ic { width: 16px; height: 16px; } #caseSub { display: none; } #top { padding-bottom: 0; } #bAgain { min-height: 28px; } }
+  .view { position: absolute; inset: 0; background: #000; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 16px 24px; } .view.on { display: block; }
+  .view h1 { font-size: 28px; font-weight: 700; margin: 4px 0 12px; letter-spacing: -.02em; }
+  .view h4 { margin: 20px 0 6px; font-size: 13px; font-weight: 600; color: var(--dim); }
+  .seg { display: flex; background: var(--fill); border-radius: 10px; padding: 2px; } .seg button { flex: 1; background: none; min-height: 32px; border-radius: 8px; padding: 0 4px; font-size: 13px; white-space: nowrap; } .seg button.on { background: rgba(118,118,128,.6); font-weight: 600; }
+  input, textarea { width: 100%; font: inherit; font-size: 16px; color: #fff; background: var(--fill); border: 0; border-radius: 10px; padding: 10px 12px; outline: none; -webkit-appearance: none; } textarea { min-height: 72px; resize: none; display: block; }
+  .card { background: var(--card); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; } summary::-webkit-details-marker { display: none; } summary span { flex: 1; min-width: 0; } summary b { display: block; font-weight: 600; font-size: 15px; } summary small, .card small { display: block; color: var(--dim); font-size: 12px; } summary em { font-style: normal; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+  summary .ic { width: 14px; height: 14px; color: var(--dim); } details[open] > summary > .ic { transform: rotate(90deg); }
+  .card .item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 12px; background: none; border-radius: 0; text-align: left; border-top: 1px solid rgba(255,255,255,.08); } .card > .item:first-child { border-top: 0; } .item span { flex: 1; min-width: 0; } .item .st { flex: none; }
+  .opts { padding: 0 12px 12px; display: grid; gap: 8px; }
+  .cur { color: var(--blue); } .ok { color: var(--green); } .bad { color: var(--orange); } .open { color: rgba(118,118,128,.6); }
+  .primary { background: var(--blue); font-weight: 600; min-height: 46px; width: 100%; } .primary:disabled { opacity: .4; } .row { display: flex; gap: 8px; margin: 10px 0; } .row button { flex: 1; min-height: 44px; }
+  .row button.sel.good { background: var(--green); color: #000; font-weight: 600; } .row button.sel.warn { background: var(--orange); color: #000; font-weight: 600; }
+  .note { color: var(--dim); font-size: 13px; line-height: 1.4; } .now { display: flex; gap: 12px; align-items: center; } .now img { width: 104px; height: 104px; object-fit: cover; border-radius: 12px; background: #1c1c1e; flex: none; } .now b { display: block; margin-bottom: 4px; }
+</style>
+<script>window.CATHSIM_BUILD="20261222084944"</script></head>
+<body>
+<div id="wrap">
+  <div id="top"><div><div id="caseName"></div><div id="caseSub"></div></div><button id="bFull" aria-label="Ganzes Bild"><svg class="ic"><use href="#ic-expand"/></svg></button><button id="bAgain" aria-label="Fall neu starten"><svg class="ic"><use href="#ic-refresh"/></svg></button></div>
+  <div id="main">
+    <div id="frames"><iframe id="fImg" title="Bild"></iframe><iframe id="fCtl" title="Bedienfeld" allow="camera; vibrate; autoplay"></iframe></div>
+    <div class="view" id="cases">
+      <h1>Fälle</h1>
+      <details class="card" id="opts"><summary><span><small>Startpunkt</small><b id="optSum"></b></span><svg class="ic"><use href="#ic-chevR"/></svg></summary>
+        <div class="opts"><div class="seg" id="sStage"></div><div class="seg" id="sDiff"></div><div class="seg" id="sSeed"><button data-v="new">Neue Anatomie</button><button data-v="same">Gleiche Anatomie</button></div></div></details>
+      <button class="primary" id="bNext">Nächster offener Fall</button>
+      <div style="height:16px"></div>
+      <input id="q" type="search" placeholder="Fall suchen" autocomplete="off">
+      <div class="seg" id="sFilter" style="margin:8px 0 14px"><button data-v="all" class="on">Alle</button><button data-v="open">Offen</button><button data-v="bad">Auffällig</button></div>
+      <div id="caseList"></div>
+    </div>
+    <div class="view" id="flag">
+      <h1>Befund</h1>
+      <div class="now"><img id="shot" alt="Aktuelles Bild"><div><b id="fName"></b><div class="note" id="fWhere"></div></div></div>
+      <div class="row"><button data-r="ok" class="good">In Ordnung</button><button data-r="bad" class="warn">Auffällig</button></div>
+      <textarea id="fText" placeholder="Was fiel auf? (freiwillig)"></textarea>
+      <div class="row"><button class="primary" id="fSave">Speichern</button></div>
+      <div class="note" id="fState"></div>
+      <h4 id="fHead"></h4><div class="card" id="fList"></div>
+      <div class="row" id="fActs"><button id="fShare">Bericht teilen</button><button id="fClear">Alle löschen</button></div>
+      <div class="note">Befunde bleiben nur auf diesem Handy. Antippen startet denselben Fall mit derselben Anatomie.</div>
+    </div>
+  </div>
+  <div id="tabs"><button data-v="cases"><svg class="ic"><use href="#ic-list"/></svg>Fälle</button><button data-v="ctl"><svg class="ic"><use href="#ic-target"/></svg>Bedienen</button><button data-v="panel"><svg class="ic"><use href="#ic-sliders"/></svg>Station</button><button data-v="flag"><svg class="ic"><use href="#ic-flag"/></svg>Befund</button></div>
+</div>
+<script src="icons.js?v=20261222084944"></script>
+<script src="mobil.js?v=20261222084944"></script>
+</body>
+</html>
